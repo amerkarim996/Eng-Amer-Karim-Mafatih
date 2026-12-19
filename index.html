@@ -137,11 +137,11 @@
 
   function geo(){
     var W=cv._w,H=cv._h;
-    var rack={x:W*0.10,y:H*0.18,w:W*0.34,h:H*0.11};
+    var rack={x:W*0.08,y:H*0.17,w:W*0.40,h:H*0.115};
     return {W:W,H:H,floorY:H*0.84,
-      door:{x:W*0.60,y:H*0.05,w:W*0.36,h:H*0.79},
+      door:{x:W*0.62,y:H*0.06,w:W*0.31,h:H*0.78},
       rack:rack,
-      shelf:{x:rack.x-6,y:H*0.50,w:rack.w+12,h:H*0.022},
+      shelf:{x:rack.x-W*0.01,y:H*0.56,w:rack.w+W*0.02,h:H*0.026},
       lamp:{x:W*0.30,y:0}
     };
   }
@@ -165,7 +165,7 @@
     var tp=trayAt(g,idx);
     return {x:tp.x, y:tp.y-H_key(g)*0.22, hp:tp, len:H_key(g)};
   }
-  function H_key(g){ return g.H*0.105; }
+  function H_key(g){ return g.H*0.135; }
 
   /* ---------- sound ---------- */
   var AC=null,master=null;
@@ -293,9 +293,21 @@
     dw.addColorStop(0,'#3a2a1b');dw.addColorStop(0.5,'#4a3521');dw.addColorStop(1,'#2e2114');
     S.fillStyle=dw;
     rr(d.x,d.y,d.w,d.h,2);S.fill();
-    S.strokeStyle='rgba(18,12,7,.8)';S.lineWidth=2;
-    rr(d.x+W*0.016,d.y+H*0.02,d.w-W*0.032,d.h*0.42,2);S.stroke();
-    rr(d.x+W*0.016,d.y+d.h*0.50,d.w-W*0.032,d.h*0.44,2);S.stroke();
+    S.strokeStyle='rgba(255,222,170,.16)';S.lineWidth=1.5;
+    rr(d.x+1,d.y+1,d.w-2,d.h-2,2);S.stroke();
+    /* two inset panels with depth */
+    var pans=[[d.y+H*0.03,d.h*0.40],[d.y+d.h*0.50,d.h*0.42]];
+    pans.forEach(function(pn){
+      var px=d.x+W*0.020, py=pn[0], pw=d.w-W*0.040, ph=pn[1];
+      S.fillStyle='rgba(0,0,0,.28)';rr(px,py,pw,ph,2);S.fill();
+      S.fillStyle='rgba(255,220,170,.05)';rr(px+2,py+2,pw-4,ph-4,2);S.fill();
+      S.strokeStyle='rgba(20,14,8,.65)';S.lineWidth=2;rr(px,py,pw,ph,2);S.stroke();
+      S.strokeStyle='rgba(255,222,170,.10)';S.lineWidth=1;
+      S.beginPath();S.moveTo(px+2,py+ph-1);S.lineTo(px+pw-2,py+ph-1);S.stroke();
+    });
+    var dsh=S.createLinearGradient(0,d.y+d.h-H*0.10,0,d.y+d.h);
+    dsh.addColorStop(0,'rgba(0,0,0,0)');dsh.addColorStop(1,'rgba(0,0,0,.55)');
+    S.fillStyle=dsh;rr(d.x,d.y,d.w,d.h,2);S.fill();
     /* handle */
     S.fillStyle='#c9a763';
     S.beginPath();S.arc(d.x+W*0.030,d.y+d.h*0.52,H*0.011,0,6.284);S.fill();
@@ -378,18 +390,25 @@
     S.fillStyle='rgba(0,0,0,.5)';
     S.fillRect(sh.x,sh.y+sh.h,sh.w,H*0.012);
     var sw=S.createLinearGradient(0,sh.y,0,sh.y+sh.h);
-    sw.addColorStop(0,'#7a5730');sw.addColorStop(1,'#3d2814');
+    sw.addColorStop(0,'#a67c46');sw.addColorStop(0.45,'#7d5a30');sw.addColorStop(1,'#452e18');
     S.fillStyle=sw;S.fillRect(sh.x,sh.y,sh.w,sh.h);
-    S.fillStyle='rgba(255,225,175,.10)';S.fillRect(sh.x,sh.y,sh.w,H*0.003);
+    S.fillStyle='rgba(255,232,185,.16)';S.fillRect(sh.x,sh.y,sh.w,H*0.004);
+    /* brackets */
+    S.fillStyle='#3a2a18';
+    S.fillRect(sh.x+sh.w*0.10,sh.y+sh.h,W*0.008,H*0.030);
+    S.fillRect(sh.x+sh.w*0.86,sh.y+sh.h,W*0.008,H*0.030);
     /* the tray itself */
     var tw=sh.w*0.86, tx=sh.x+sh.w*0.07, ty=sh.y-H*0.010;
-    S.fillStyle='#6d6a63';
+    var trayG=S.createLinearGradient(0,ty,0,ty+H*0.026);
+    trayG.addColorStop(0,'#9a968c');trayG.addColorStop(1,'#5d5a53');
+    S.fillStyle=trayG;
     S.beginPath();
     S.moveTo(tx,ty);S.lineTo(tx+tw,ty);
-    S.lineTo(tx+tw-tw*0.05,ty+H*0.020);S.lineTo(tx+tw*0.05,ty+H*0.020);
+    S.lineTo(tx+tw-tw*0.05,ty+H*0.026);S.lineTo(tx+tw*0.05,ty+H*0.026);
     S.closePath();S.fill();
-    S.fillStyle='rgba(255,240,205,.12)';
-    S.fillRect(tx+2,ty+1,tw-4,H*0.004);
+    S.fillStyle='rgba(255,244,215,.22)';
+    S.fillRect(tx+2,ty+1,tw-4,H*0.005);
+    S.strokeStyle='rgba(30,24,16,.55)';S.lineWidth=1;S.stroke();
     /* out keys lying in the tray */
     keys.forEach(function(k,ki){
       if(k.hung) return;
