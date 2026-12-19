@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eng Amer Karim — مفاتيح | لوحة مفاتيح على الحيطة بالليل</title>
+<meta name="description" content="لوحة مفاتيح على الحيطة جانب الباب بالليل: خد مفتاح ورجّعه، والسجل بيحسب المعلّق والبرّه. مشروع تفاعلي من Amer Karim.">
+<style>
+  :root{--ink:#f6efe2;--dim:#b6a894;--amber:#e9b96b;--line:#2b2620}
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:#0a0806;color:var(--ink);font-family:"Segoe UI",Tahoma,system-ui,sans-serif;line-height:1.85;-webkit-font-smoothing:antialiased}
+  header.top{position:sticky;top:0;z-index:40;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 18px;background:rgba(10,8,6,.86);backdrop-filter:blur(9px);border-bottom:1px solid var(--line)}
+  .brand{font-weight:700;letter-spacing:.4px}
+  .brand small{display:block;font-weight:400;color:var(--dim);font-size:11px;letter-spacing:0}
+  nav{display:flex;gap:6px;flex-wrap:wrap}
+  nav button{background:transparent;border:1px solid transparent;color:var(--dim);padding:6px 11px;border-radius:999px;font:inherit;font-size:13px;cursor:pointer}
+  nav button:hover{color:var(--ink);border-color:var(--line)}
+  nav button.on{background:var(--amber);color:#241708;font-weight:700}
+  main{max-width:1040px;margin:0 auto;padding:22px 18px 70px}
+  section{display:none;animation:fade .35s ease}
+  section.on{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  h1{font-size:clamp(26px,5vw,40px);margin:8px 0 4px;letter-spacing:-.5px}
+  h2{font-size:clamp(19px,3.4vw,26px);margin:26px 0 8px}
+  p.lead{color:var(--dim);margin:0 0 16px;max-width:64ch}
+  .muted{color:var(--dim);font-size:14px}
+  .stage{position:relative;border-radius:16px;overflow:hidden;border:1px solid #332b22;box-shadow:0 18px 44px rgba(0,0,0,.68)}
+  #scene{display:block;width:100%;height:auto;touch-action:manipulation;cursor:pointer}
+  .hud{position:absolute;inset-inline-start:12px;bottom:10px;display:flex;gap:8px;flex-wrap:wrap;font-size:12px}
+  .hud span{background:rgba(10,8,6,.78);border:1px solid #3a3226;padding:4px 10px;border-radius:999px}
+  .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+  button.act{background:#1a1510;border:1px solid #3a3226;color:var(--ink);padding:9px 15px;border-radius:10px;font:inherit;font-size:14px;cursor:pointer}
+  button.act:hover{border-color:var(--amber);color:#fff}
+  button.act.primary{background:var(--amber);color:#241708;border-color:var(--amber);font-weight:700}
+  .list{list-style:none;padding:0;margin:12px 0 0}
+  .list li{border-bottom:1px solid var(--line);padding:9px 2px;display:flex;gap:12px;align-items:baseline}
+  .list .t{color:var(--dim);font-size:12px;min-width:58px}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-top:14px}
+  .card{border:1px solid var(--line);border-radius:12px;padding:14px;background:#14100c}
+  .card h3{margin:0 0 6px;font-size:15px;color:var(--amber)}
+  .card p{margin:0;color:var(--dim);font-size:13.5px}
+  footer{border-top:1px solid var(--line);margin-top:32px;padding-top:14px;color:var(--dim);font-size:13px}
+  .toast{position:fixed;inset-inline:0;bottom:22px;margin:auto;width:max-content;max-width:86vw;background:#f3e7d2;color:#20180f;padding:8px 16px;border-radius:999px;font-size:13.5px;font-weight:600;opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none;z-index:60}
+  .toast.on{opacity:1;transform:none}
+  @media (max-width:560px){header.top{padding:10px 12px}nav button{padding:5px 9px;font-size:12px}main{padding:16px 12px 60px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">Eng Amer Karim<small>مفاتيح · حيطة جانب الباب</small></div>
+  <nav>
+    <button data-go="s-rack" class="on">اللوحة</button>
+    <button data-go="s-keys">المفاتيح</button>
+    <button data-go="s-log">السجل</button>
+    <button data-go="s-about">عن الموقع</button>
+  </nav>
+</header>
+<main>
+  <section id="s-rack" class="on">
+    <h1>مفاتيح</h1>
+    <p class="lead">لوحة مفاتيح صغيرة على الحيطة جانب الباب، في أوضة في نص الليل. دوس على أي مفتاح ياخده من الدبوس، ودوس عليه تاني في الصينية ترجّعه. السجل بيكتب كل حركة، وعدد المعلّق لازم يفضل مطابق للوحة.</p>
+    <div class="stage">
+      <canvas id="scene" width="1040" height="520" aria-label="لوحة مفاتيح على الحيطة جانب الباب بالليل"></canvas>
+      <div class="hud">
+        <span id="hudHang">معلّق: 4</span>
+        <span id="hudOut">برّه: 0</span>
+        <span id="hudKeys">مفاتيح: 4</span>
+      </div>
+    </div>
+    <div class="row">
+      <button class="act primary" id="btnTake">خد مفتاح</button>
+      <button class="act" id="btnBack">رجّع مفتاح</button>
+      <button class="act" id="btnLight">اقفل نور اللمبة</button>
+      <button class="act" id="btnSound">شغّل الصوت</button>
+    </div>
+    <p class="muted" id="hint">دوس على المفتاح نفسه وهو معلّق تاخده، ودوس عليه في الصينية ترجّعه.</p>
+  </section>
+  <section id="s-keys">
+    <h1>المفاتيح</h1>
+    <p class="lead">أربع مفاتيح، وكل واحد ليه دبوسه. اللي تاخده يتحرك من الدبوس للصينية، واللي ترجّعه يرجع مكانه بالظبط.</p>
+    <div class="cards">
+      <div class="card"><h3>المعلّق</h3><p>بيقل بواحد لحظة ما تاخد مفتاح، وبيزيد بواحد لحظة ما ترجّعه. الرقم ده بيتقري من نفس الحالة اللي بترسم اللوحة.</p></div>
+      <div class="card"><h3>برّه</h3><p>عدد المفاتيح اللي مش على اللوحة. دايمًا المعلّق + برّه = ٤، ولو الرقمين اختلفوا يبقى فيه باج.</p></div>
+      <div class="card"><h3>السجل</h3><p>سطر واحد لكل حركة، فيه المعلّق والبرّه في اللحظة دي بالظبط، مش أرقام محسوبة بعدين.</p></div>
+    </div>
+  </section>
+  <section id="s-log">
+    <h1>السجل</h1>
+    <p class="lead">كل مرة تاخد أو ترجّع مفتاح بتتكتب هنا بالوقت والعدد الحقيقي.</p>
+    <p class="muted" id="logCount">سطور السجل: 0</p>
+    <ul class="list" id="logList"><li class="muted" id="logEmpty">لسه ما لمستش مفتاح.</li></ul>
+    <div class="row"><button class="act" id="btnWipe">امسح السجل</button></div>
+  </section>
+  <section id="s-about">
+    <h1>عن الموقع</h1>
+    <p class="lead">الموقع ده HTML و CSS و JavaScript بس، من غير مكتبات ومن غير صور. الحيطة والباب واللوحة والمفاتيح كله مرسوم على canvas.</p>
+    <p class="muted">عمل: Eng Amer Karim.</p>
+    <div class="cards">
+      <div class="card"><h3>ليه مفاتيح؟</h3><p>لأن لوحة المفاتيح جانب الباب هي أول حاجة الواحد بيلمسها وهو خارج، وآخر حاجة بيبصّ لها وهو راجع.</p></div>
+      <div class="card"><h3>إزاي بيشتغل</h3><p>كل مفتاح ليه دبوس ومكان، والحالة بتقول معلّق ولا في الصينية، والرسم بيقرا من الحالة.</p></div>
+      <div class="card"><h3>الأرقام</h3><p>المعلّق والبرّه والسجل كله من مصدر واحد.</p></div>
+    </div>
+    <footer>Eng Amer Karim — مفاتيح. اتعمل بإيد، من غير صور ولا قوالب.</footer>
+  </section>
+</main>
+<div class="toast" id="toast"></div>
+<script>
+(function(){
+  'use strict';
+  var $=function(id){return document.getElementById(id);};
+  var cv=$('scene'), S=cv.getContext('2d');
+  var t=0,last=0, lightOn=true, soundOn=false;
+  var keys=[], log=[];
+
+  function toast(m){var el=$('toast');el.textContent=m;el.classList.add('on');clearTimeout(toast._h);toast._h=setTimeout(function(){el.classList.remove('on');},1700);}
+  function clock(){var d=new Date(),h=d.getHours(),m=d.getMinutes();return (h<10?'0':'')+h+':'+(m<10?'0':'')+m;}
+  function rr(x,y,w,h,r){S.beginPath();S.moveTo(x+r,y);S.arcTo(x+w,y,x+w,y+h,r);S.arcTo(x+w,y+h,x,y+h,r);S.arcTo(x,y+h,x,y,r);S.arcTo(x,y,x+w,y,r);S.closePath();}
+
+  function resize(){
+    var w=cv.clientWidth||1040;
+    var h=Math.max(340,Math.min(580,Math.round(w*0.52)));
+    var dpr=Math.min(2,window.devicePixelRatio||1);
+    cv.width=Math.round(w*dpr); cv.height=Math.round(h*dpr);
+    cv.style.height=h+'px';
+    S.setTransform(dpr,0,0,dpr,0,0);
+    cv._w=w; cv._h=h;
+    if(!keys.length){
+      keys=[
+        {id:0,name:'مفتاح البيت',hung:true,ang:0.0,sw:0,spin:0},
+        {id:1,name:'مفتاح الشغل',hung:true,ang:0.0,sw:0,spin:0},
+        {id:2,name:'مفتاح العربية',hung:true,ang:0.0,sw:0,spin:0},
+        {id:3,name:'مفتاح المخزن',hung:true,ang:0.0,sw:0,spin:0}
+      ];
+    }
+  }
+
+  function geo(){
+    var W=cv._w,H=cv._h;
+    var rack={x:W*0.10,y:H*0.18,w:W*0.34,h:H*0.11};
+    return {W:W,H:H,floorY:H*0.84,
+      door:{x:W*0.60,y:H*0.05,w:W*0.36,h:H*0.79},
+      rack:rack,
+      shelf:{x:rack.x-6,y:H*0.50,w:rack.w+12,h:H*0.022},
+      lamp:{x:W*0.30,y:0}
+    };
+  }
+
+  /* hook positions on the rack */
+  function hookAt(g,i){
+    return {x:g.rack.x+g.rack.w*(0.16+i*0.227), y:g.rack.y+g.rack.h*0.52};
+  }
+  /* tray positions for keys that are out */
+  function trayAt(g,idx){
+    return {x:g.shelf.x+g.shelf.w*(0.18+idx*0.20), y:g.shelf.y-H*0.008};
+  }
+  function keyCenter(g,k){
+    if(k.hung){
+      var hp=hookAt(g,k.id);
+      var len=H_key(g);
+      return {x:hp.x+Math.sin(k.ang)*len*0.55, y:hp.y+Math.cos(k.ang)*len*0.55, hp:hp, len:len};
+    }
+    var idx=0;
+    for(var i=0;i<keys.length;i++){ if(keys[i]===k) break; if(!keys[i].hung) idx++; }
+    var tp=trayAt(g,idx);
+    return {x:tp.x, y:tp.y-H_key(g)*0.22, hp:tp, len:H_key(g)};
+  }
+  function H_key(g){ return g.H*0.105; }
+
+  /* ---------- sound ---------- */
+  var AC=null,master=null;
+  function initSound(){
+    if(AC) return;
+    AC=new (window.AudioContext||window.webkitAudioContext)();
+    master=AC.createGain(); master.gain.value=0.0; master.connect(AC.destination);
+  }
+  function jingle(up){
+    if(!AC||!soundOn) return;
+    [1180,1620,2210].forEach(function(f,i){
+      var o=AC.createOscillator(), gn=AC.createGain();
+      o.type='triangle';
+      o.frequency.setValueAtTime(f*(up?1:0.94),AC.currentTime+i*0.02);
+      gn.gain.setValueAtTime(0.0,AC.currentTime+i*0.02);
+      gn.gain.linearRampToValueAtTime(0.07/(i+1),AC.currentTime+i*0.02+0.008);
+      gn.gain.exponentialRampToValueAtTime(0.0001,AC.currentTime+i*0.02+0.32);
+      o.connect(gn); gn.connect(master); o.start(AC.currentTime+i*0.02); o.stop(AC.currentTime+i*0.02+0.34);
+    });
+  }
+  function hum(){
+    if(!AC||!soundOn) return;
+    var o=AC.createOscillator(), gn=AC.createGain();
+    o.type='sine'; o.frequency.value=180;
+    gn.gain.setValueAtTime(0.05,AC.currentTime);
+    gn.gain.exponentialRampToValueAtTime(0.0001,AC.currentTime+0.25);
+    o.connect(gn); gn.connect(master); o.start(); o.stop(AC.currentTime+0.26);
+  }
+
+  /* ---------- numbers + log ---------- */
+  function counts(){var h=0;for(var i=0;i<keys.length;i++) if(keys[i].hung) h++; return {hang:h,out:keys.length-h};}
+  function paintHud(){
+    var c=counts();
+    $('hudHang').textContent='معلّق: '+c.hang;
+    $('hudOut').textContent='برّه: '+c.out;
+    $('hudKeys').textContent='مفاتيح: '+keys.length;
+  }
+  function paintLog(){
+    $('logCount').textContent='سطور السجل: '+log.length;
+    var ul=$('logList');
+    if(!log.length){ul.innerHTML='<li class="muted" id="logEmpty">لسه ما لمستش مفتاح.</li>';return;}
+    ul.innerHTML='';
+    for(var i=log.length-1;i>=0;i--){
+      var li=document.createElement('li');
+      var sp=document.createElement('span'); sp.className='t'; sp.textContent=log[i].t;
+      var tx=document.createElement('span'); tx.textContent=log[i].m;
+      li.appendChild(sp); li.appendChild(tx); ul.appendChild(li);
+    }
+  }
+  function addLog(m){ log.push({t:clock(),m:m}); paintLog(); }
+
+  function toggleKey(k){
+    k.hung=!k.hung;
+    k.sw=(k.hung?-1:1)*0.9;
+    k.spin=0.9;
+    paintHud();
+    var c=counts();
+    jingle(!k.hung);
+    addLog((k.hung?'رجّعت ':'خدت ')+k.name+' — معلّق '+c.hang+'، برّه '+c.out+'.');
+    toast(k.hung?'المفتاح رجع على الدبوس':'المفتاح بقى في الصينية');
+  }
+  function takeFirst(){
+    for(var i=0;i<keys.length;i++) if(keys[i].hung){toggleKey(keys[i]);return;}
+    toast('كل المفاتيح برّه اللوحة');
+  }
+  function returnFirst(){
+    for(var i=keys.length-1;i>=0;i--) if(!keys[i].hung){toggleKey(keys[i]);return;}
+    toast('كل المفاتيح على اللوحة');
+  }
+  function toggleLight(){
+    lightOn=!lightOn;
+    $('btnLight').textContent=lightOn?'اقفل نور اللمبة':'ولّع نور اللمبة';
+    hum();
+    addLog((lightOn?'ولّعت':'قفلت')+' اللمبة — معلّق '+counts().hang+'، برّه '+counts().out+'.');
+  }
+  function toggleSound(){
+    initSound();
+    soundOn=!soundOn;
+    master.gain.setTargetAtTime(soundOn?0.4:0.0,AC.currentTime,0.12);
+    $('btnSound').textContent=soundOn?'اقفل الصوت':'شغّل الصوت';
+    if(soundOn) jingle(true);
+  }
+
+  /* ---------- drawing ---------- */
+  function drawKey(cx,cy,ang,len,brass,scale){
+    S.save();S.translate(cx,cy);S.rotate(ang);S.scale(scale||1,scale||1);
+    /* ring */
+    S.strokeStyle=brass?'#d8b169':'#8f7434';S.lineWidth=Math.max(2,len*0.10);
+    S.beginPath();S.arc(0,len*0.10,len*0.13,0,6.284);S.stroke();
+    /* shaft */
+    S.beginPath();S.moveTo(0,len*0.20);S.lineTo(0,len*0.86);S.stroke();
+    /* teeth */
+    S.lineWidth=Math.max(1.6,len*0.075);
+    S.beginPath();S.moveTo(0,len*0.62);S.lineTo(len*0.20,len*0.62);S.stroke();
+    S.beginPath();S.moveTo(0,len*0.74);S.lineTo(len*0.15,len*0.74);S.stroke();
+    /* highlight */
+    S.strokeStyle='rgba(255,240,205,.55)';S.lineWidth=Math.max(1,len*0.03);
+    S.beginPath();S.moveTo(-len*0.02,len*0.24);S.lineTo(-len*0.02,len*0.58);S.stroke();
+    S.restore();
+  }
+
+  function drawScene(dt){
+    var g=geo(), W=g.W, H=g.H;
+    S.clearRect(0,0,W,H);
+
+    /* wall */
+    var wall=S.createLinearGradient(0,0,0,g.floorY);
+    wall.addColorStop(0,'#1b1611');wall.addColorStop(0.55,'#241d16');wall.addColorStop(1,'#151009');
+    S.fillStyle=wall;S.fillRect(0,0,W,g.floorY);
+
+    /* floor */
+    var fl=S.createLinearGradient(0,g.floorY,0,H);
+    fl.addColorStop(0,'#2b2118');fl.addColorStop(1,'#0e0a06');
+    S.fillStyle=fl;S.fillRect(0,g.floorY,W,H-g.floorY);
+    S.fillStyle='rgba(255,220,170,.06)';S.fillRect(0,g.floorY,W,H*0.006);
+    /* skirting */
+    S.fillStyle='#1a140e';S.fillRect(0,g.floorY-H*0.035,W,H*0.035);
+    S.fillStyle='rgba(255,220,170,.05)';S.fillRect(0,g.floorY-H*0.036,W,H*0.004);
+
+    /* door on the right */
+    var d=g.door;
+    S.fillStyle='rgba(0,0,0,.45)';
+    rr(d.x-W*0.008,d.y-H*0.004,d.w+W*0.016,d.h+H*0.008,3);S.fill();
+    var dw=S.createLinearGradient(d.x,0,d.x+d.w,0);
+    dw.addColorStop(0,'#3a2a1b');dw.addColorStop(0.5,'#4a3521');dw.addColorStop(1,'#2e2114');
+    S.fillStyle=dw;
+    rr(d.x,d.y,d.w,d.h,2);S.fill();
+    S.strokeStyle='rgba(18,12,7,.8)';S.lineWidth=2;
+    rr(d.x+W*0.016,d.y+H*0.02,d.w-W*0.032,d.h*0.42,2);S.stroke();
+    rr(d.x+W*0.016,d.y+d.h*0.50,d.w-W*0.032,d.h*0.44,2);S.stroke();
+    /* handle */
+    S.fillStyle='#c9a763';
+    S.beginPath();S.arc(d.x+W*0.030,d.y+d.h*0.52,H*0.011,0,6.284);S.fill();
+    S.fillStyle='rgba(255,235,190,.5)';
+    S.beginPath();S.arc(d.x+W*0.028,d.y+d.h*0.51,H*0.004,0,6.284);S.fill();
+
+    /* pendant lamp + light */
+    var lp=g.lamp;
+    S.strokeStyle='#2a2118';S.lineWidth=2;
+    S.beginPath();S.moveTo(lp.x,-4);S.lineTo(lp.x,H*0.045);S.stroke();
+    S.fillStyle='#2b2118';
+    S.beginPath();S.moveTo(lp.x-W*0.028,H*0.075);S.lineTo(lp.x+W*0.028,H*0.075);
+    S.lineTo(lp.x+W*0.016,H*0.040);S.lineTo(lp.x-W*0.016,H*0.040);S.closePath();S.fill();
+    if(lightOn){
+      S.fillStyle='rgba(255,226,168,.95)';
+      S.beginPath();S.ellipse(lp.x,H*0.076,W*0.022,H*0.008,0,0,6.284);S.fill();
+      var cone=S.createLinearGradient(lp.x,H*0.08,lp.x,H*0.9);
+      cone.addColorStop(0,'rgba(255,214,150,.22)');
+      cone.addColorStop(0.45,'rgba(255,206,140,.10)');
+      cone.addColorStop(1,'rgba(255,200,130,0)');
+      S.fillStyle=cone;
+      S.beginPath();
+      S.moveTo(lp.x-W*0.022,H*0.08);S.lineTo(lp.x+W*0.022,H*0.08);
+      S.lineTo(lp.x+W*0.30,H*0.9);S.lineTo(lp.x-W*0.30,H*0.9);S.closePath();S.fill();
+      /* warm pool on the wall behind the rack */
+      var pool=S.createRadialGradient(lp.x,H*0.16,10,lp.x,H*0.16,W*0.42);
+      pool.addColorStop(0,'rgba(255,214,150,.16)');pool.addColorStop(1,'rgba(255,214,150,0)');
+      S.fillStyle=pool;S.fillRect(0,0,W,g.floorY);
+    }
+
+    /* ---- the key rack ---- */
+    var r=g.rack;
+    S.fillStyle='rgba(0,0,0,.5)';
+    rr(r.x-W*0.006,r.y+H*0.006,r.w+W*0.012,r.h+H*0.010,4);S.fill();
+    var wood=S.createLinearGradient(0,r.y,0,r.y+r.h);
+    wood.addColorStop(0,'#8a6236');wood.addColorStop(0.35,'#6d4a26');wood.addColorStop(1,'#4a3118');
+    S.fillStyle=wood;
+    rr(r.x,r.y,r.w,r.h,4);S.fill();
+    S.strokeStyle='rgba(24,15,7,.7)';S.lineWidth=1.5;S.stroke();
+    S.strokeStyle='rgba(40,26,12,.30)';S.lineWidth=1;
+    for(var gr=0;gr<4;gr++){
+      var gy=r.y+r.h*(0.18+gr*0.22);
+      S.beginPath();S.moveTo(r.x+2,gy);S.lineTo(r.x+r.w-2,gy+1);S.stroke();
+    }
+    /* little label plate */
+    S.fillStyle='#2a1d10';
+    rr(r.x+r.w*0.30,r.y+r.h*0.10,r.w*0.40,r.h*0.22,3);S.fill();
+    S.fillStyle='rgba(233,185,107,.85)';
+    S.font=Math.max(8,W*0.010)+'px "Segoe UI",Tahoma,sans-serif';
+    S.textAlign='center';
+    S.fillText('مفاتيح', r.x+r.w*0.50, r.y+r.h*0.28);
+
+    /* hooks */
+    for(var i=0;i<keys.length;i++){
+      var hp=hookAt(g,i);
+      S.strokeStyle='#b9b3a6';S.lineWidth=Math.max(2,H*0.006);S.lineCap='round';
+      S.beginPath();S.moveTo(hp.x-r.w*0.03,hp.y);S.lineTo(hp.x,hp.y);S.stroke();
+      S.beginPath();S.arc(hp.x,hp.y+r.h*0.10,r.w*0.014,Math.PI,0);S.stroke();
+    }
+
+    /* key shadows on the wall */
+    keys.forEach(function(k){
+      if(!k.hung) return;
+      var c=keyCenter(g,k);
+      S.save();S.globalAlpha=lightOn?0.18:0.08;
+      drawKey(c.x+W*0.012,c.y+H*0.004,c.ang,c.len,'#000',1);
+      S.restore();
+    });
+
+    /* keys */
+    keys.forEach(function(k){
+      k.amp=(k.amp||0)*0.965;
+      k.ang=(k.hung?Math.sin(t*4.2+k.id*1.7)*0.06:0)+k.amp*Math.sin(t*7.5+k.id);
+      var c=keyCenter(g,k);
+      if(k.hung) drawKey(c.x,c.y,k.ang,c.len,true,1);
+    });
+
+    /* ---- shelf + tray with the keys that are out ---- */
+    var sh=g.shelf;
+    S.fillStyle='rgba(0,0,0,.5)';
+    S.fillRect(sh.x,sh.y+sh.h,sh.w,H*0.012);
+    var sw=S.createLinearGradient(0,sh.y,0,sh.y+sh.h);
+    sw.addColorStop(0,'#7a5730');sw.addColorStop(1,'#3d2814');
+    S.fillStyle=sw;S.fillRect(sh.x,sh.y,sh.w,sh.h);
+    S.fillStyle='rgba(255,225,175,.10)';S.fillRect(sh.x,sh.y,sh.w,H*0.003);
+    /* the tray itself */
+    var tw=sh.w*0.86, tx=sh.x+sh.w*0.07, ty=sh.y-H*0.010;
+    S.fillStyle='#6d6a63';
+    S.beginPath();
+    S.moveTo(tx,ty);S.lineTo(tx+tw,ty);
+    S.lineTo(tx+tw-tw*0.05,ty+H*0.020);S.lineTo(tx+tw*0.05,ty+H*0.020);
+    S.closePath();S.fill();
+    S.fillStyle='rgba(255,240,205,.12)';
+    S.fillRect(tx+2,ty+1,tw-4,H*0.004);
+    /* out keys lying in the tray */
+    keys.forEach(function(k,ki){
+      if(k.hung) return;
+      var idx=0;
+      for(var j=0;j<ki;j++) if(!keys[j].hung) idx++;
+      var c=keyCenter(g,k);
+      drawKey(c.x,c.y+Math.sin(t*3+ki)*H*0.002,1.45,c.len*0.92,true,1);
+    });
+
+    /* dust in the lamplight */
+    if(lightOn){
+      for(var m=0;m<14;m++){
+        var mx=lp.x+Math.sin(t*0.4+m*2.1)*W*0.20;
+        var my=((t*0.006+m*0.11)%1)*H*0.8+H*0.05;
+        S.fillStyle='rgba(255,230,190,'+(0.05+0.06*Math.abs(Math.sin(t+m)))+')';
+        S.beginPath();S.arc(mx,my,1.2,0,6.284);S.fill();
+      }
+    }
+  }
+
+  /* ---------- loop ---------- */
+  function loop(ts){
+    if(!last) last=ts;
+    var dt=Math.min(48,ts-last); last=ts;
+    t+=dt/1000;
+    drawScene(dt);
+    requestAnimationFrame(loop);
+  }
+
+  /* ---------- events ---------- */
+  cv.addEventListener('pointerdown',function(e){
+    var r=cv.getBoundingClientRect();
+    var x=(e.clientX-r.left)*(cv._w/r.width);
+    var y=(e.clientY-r.top)*(cv._h/r.height);
+    var g=geo(), best=null, bd=1e9;
+    keys.forEach(function(k){
+      var c=keyCenter(g,k);
+      var d=Math.hypot(c.x-x,c.y-y);
+      if(d<bd){bd=d;best=k;}
+    });
+    var reach=Math.max(34,g.H*0.12);
+    if(best && bd<reach){ toggleKey(best); }
+    else toast('دوس على المفتاح نفسه');
+  });
+  $('btnTake').addEventListener('click',takeFirst);
+  $('btnBack').addEventListener('click',returnFirst);
+  $('btnLight').addEventListener('click',toggleLight);
+  $('btnSound').addEventListener('click',toggleSound);
+  $('btnWipe').addEventListener('click',function(){log=[];paintLog();toast('السجل اتمسح — العدّادات زي ما هي');});
+  Array.prototype.forEach.call(document.querySelectorAll('nav button'),function(b){
+    b.addEventListener('click',function(){
+      Array.prototype.forEach.call(document.querySelectorAll('nav button'),function(x){x.classList.remove('on');});
+      Array.prototype.forEach.call(document.querySelectorAll('main section'),function(x){x.classList.remove('on');});
+      b.classList.add('on'); $(b.getAttribute('data-go')).classList.add('on');
+    });
+  });
+  window.addEventListener('resize',function(){resize();});
+
+  window.__mafatih={state:function(){
+    var c=counts();
+    return {hang:c.hang, hudHang:parseInt($('hudHang').textContent.replace(/\D/g,''),10),
+      out:c.out, hudOut:parseInt($('hudOut').textContent.replace(/\D/g,''),10),
+      keys:keys.length, light:lightOn,
+      logRows:$('logList').querySelectorAll('li').length,
+      logEntries:log.length,
+      logCount:parseInt($('logCount').textContent.replace(/\D/g,''),10),
+      taken:keys.filter(function(k){return !k.hung;}).map(function(k){return k.name;})};
+  }};
+
+  resize(); paintHud(); paintLog(); requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
