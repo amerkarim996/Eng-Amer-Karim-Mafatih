@@ -434,7 +434,7 @@
     if(!last) last=ts;
     var dt=Math.min(48,ts-last); last=ts;
     t+=dt/1000;
-    drawScene(dt);
+    try{ drawScene(dt); }catch(err){ window.__drawErr=String(err&&err.stack||err); }
     requestAnimationFrame(loop);
   }
 
